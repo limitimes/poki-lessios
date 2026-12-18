@@ -1,0 +1,39 @@
+name: LessiOS
+options:
+  deploymentTarget:
+    iOS: "15.0"
+packages:
+  PokiCore:
+    path: ../ios/PokiCore
+targets:
+  LessiOS:
+    type: application
+    platform: iOS
+    sources:
+      - Compat
+      - Poki/Native
+      - Poki/Runtime/InProcessWDA.swift
+    dependencies:
+      - package: PokiCore
+      - package: PokiCore
+        product: PokiCompatAgent
+    settings:
+      base:
+        SWIFT_VERSION: "5.0"
+        PRODUCT_BUNDLE_IDENTIFIER: com.limitimes.lessios
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_CFBundleDisplayName: LessiOS
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_OBJC_BRIDGING_HEADER: Poki/Native/InProcess.h
+        LD_RUNPATH_SEARCH_PATHS: $(inherited) @executable_path/Frameworks /System/Developer/usr/lib /System/Developer/Library/PrivateFrameworks /System/Developer/Library/Frameworks
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+schemes:
+  LessiOS:
+    build:
+      targets:
+        LessiOS: all

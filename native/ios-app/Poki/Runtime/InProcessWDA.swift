@@ -94,6 +94,7 @@ enum InProcessSession: Equatable {
 /// The session id carries the daemon session's generation. A request for an older generation is
 /// refused as WDA refuses an unknown session, so an action meant for a session that ended is never
 /// sent; `Runner` opens a new session and sends it there once.
+@available(iOS 16.0, *)
 final class InProcessWDA: DirectAutomationTransport, @unchecked Sendable {
     private typealias Route = (_ body: JSON?, _ element: String?) throws -> JSON
     private let native = PKInProcess.shared()
@@ -224,8 +225,10 @@ final class InProcessWDA: DirectAutomationTransport, @unchecked Sendable {
             "GET /source": { [unowned self] _, _ in
                 var code: NSString?
                 guard let xml = self.native.sourceXML(nil, maxDepth: self.maxDepth, maxChildren: self.maxChildren, code: &code) else { throw Refusal("unknown error", "no element tree: \(code ?? "unknown")") }
+                #if POKI_APP
                 let readAt = ProcessInfo.processInfo.systemUptime
                 Task { @MainActor in AppLog.shared.add("session-timing", String(format: "screen_read_succeeded uptime=%.6f", readAt)) }
+                #endif
                 return .string(xml)
             },
             "GET /element/active": { [unowned self] _, _ in
@@ -397,8 +400,10 @@ final class InProcessWDA: DirectAutomationTransport, @unchecked Sendable {
                 }
                 throw error
             }
+            #if POKI_APP
             let readAt = ProcessInfo.processInfo.systemUptime
             Task { @MainActor in AppLog.shared.add("session-timing", String(format: "screen_read_succeeded uptime=%.6f", readAt)) }
+            #endif
             var elements: [Element] = []
             elements.reserveCapacity(nodes.count)
             for n in nodes {

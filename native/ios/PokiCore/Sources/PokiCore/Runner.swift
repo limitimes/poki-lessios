@@ -179,7 +179,13 @@ public final class URLSessionTransport: HTTPTransport {
         #if canImport(FoundationNetworking)
         guard let rawHost = url.host, !rawHost.isEmpty else { return false }
         #else
-        guard let rawHost = url.host(percentEncoded: false), !rawHost.isEmpty else { return false }
+        let decodedHost: String?
+        if #available(iOS 16, macOS 13, *) {
+            decodedHost = url.host(percentEncoded: false)
+        } else {
+            decodedHost = URLComponents(url: url, resolvingAgainstBaseURL: true)?.host
+        }
+        guard let rawHost = decodedHost, !rawHost.isEmpty else { return false }
         #endif
         var host = rawHost.lowercased()
         if host.hasPrefix("[") && host.hasSuffix("]") {

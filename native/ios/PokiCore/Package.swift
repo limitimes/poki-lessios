@@ -5,10 +5,15 @@ import PackageDescription
 
 let package = Package(
     name: "PokiCore",
-    platforms: [.iOS(.v17), .macOS(.v14)],
-    products: [.library(name: "PokiCore", targets: ["PokiCore"])],
+    platforms: [.iOS(.v15), .macOS(.v14)],
+    products: [
+        .library(name: "PokiCore", targets: ["PokiCore"]),
+        .library(name: "PokiCompatAgent", targets: ["PokiCompatAgent"]),
+    ],
     targets: [
         .target(name: "PokiCore"),
+        .target(name: "PokiCompatAgent", dependencies: ["PokiCore"]),
+        .testTarget(name: "PokiCompatAgentTests", dependencies: ["PokiCompatAgent"]),
         .testTarget(name: "PokiCoreTests", dependencies: ["PokiCore"]),
         // Drives look/do against a real WebDriverAgent in the iOS Simulator (CI's simulator job).
         .executableTarget(name: "poki-sim-check", dependencies: ["PokiCore"]),
