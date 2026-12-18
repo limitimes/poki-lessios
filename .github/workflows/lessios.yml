@@ -13,7 +13,7 @@ jobs:
     runs-on: macos-15-intel
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
-    timeout-minutes: 30
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
         with:
@@ -52,5 +52,7 @@ jobs:
             SHA256SUMS
             version.txt
           if-no-files-found: error
-      - name: Test the agent and PokiCore
-        run: swift test --package-path native/ios/PokiCore --filter CompatAgentTests
+      - name: Test the compatibility agent
+        run: swift test -c release --package-path native/ios/PokiCore --filter CompatAgentTests
+      - name: Run the full test suite
+        run: swift test -c release --skip-build --package-path native/ios/PokiCore
