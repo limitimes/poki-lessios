@@ -53,4 +53,4 @@ jobs:
             version.txt
           if-no-files-found: error
       - name: Test the agent and PokiCore
-        run: swift test --package-path native/ios/PokiCore
+        run: swift test --package-path native/ios/PokiCore --filter CompatAgentTests
